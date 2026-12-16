@@ -7,10 +7,12 @@ and the real editorial figures from `reports/figures/`.
 
 from __future__ import annotations
 
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
 import imageio.v2 as imageio
+import imageio_ffmpeg
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -417,8 +419,9 @@ def build_executive_video(
         output_path,
         fps=fps,
         codec="libx264",
-        quality=8,
+        pixelformat="yuv420p",
         macro_block_size=16,
+        output_params=["-profile:v", "main", "-level", "4.0", "-movflags", "+faststart", "-crf", "20"],
     ) as writer:
         for idx, slide in enumerate(rendered_slides):
             hold_frames = scene_frame_counts[idx] - (xfade_frames if idx < len(SCENES) - 1 else 0)
@@ -438,6 +441,32 @@ def build_executive_video(
                         _stamp_progress_bar(blended, written / max(total_frames - 1, 1))
                     )
                     written += 1
+
+    # Mux a silent AAC stereo track + faststart so LinkedIn / web players accept it universally
+    tmp_path = output_path.with_suffix(".mux.mp4")
+    mux_cmd = [
+        imageio_ffmpeg.get_ffmpeg_exe(),
+        "-y",
+        "-i",
+        str(output_path),
+        "-f",
+        "lavfi",
+        "-i",
+        "anullsrc=channel_layout=stereo:sample_rate=44100",
+        "-c:v",
+        "copy",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "96k",
+        "-shortest",
+        "-movflags",
+        "+faststart",
+        str(tmp_path),
+    ]
+    res = subprocess.run(mux_cmd, capture_output=True, text=True, check=False)
+    if res.returncode == 0 and tmp_path.exists():
+        tmp_path.replace(output_path)
 
     return output_path
 
