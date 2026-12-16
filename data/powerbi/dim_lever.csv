@@ -1,0 +1,7 @@
+lever_id,lever_name,lever_category,mechanism,relative_risk_reduction_base,uptake_probability,fixed_cost,monthly_discount_pct,monthly_flat_cost,duration_months
+1,NO_ACTION,Baseline,Status quo (do not intervene when retention cost exceeds CLV gain),0.0,1.0,0.0,0.0,0.0,0
+2,HUMAN_PREFERENCE_LOSS_FRAME,Human/Preference,Loss-aversion framing + tenure benefit reminder (near-zero cost nudge),0.09,0.85,3.5,0.0,0.0,0
+3,PHYSICAL_TECH_AUTOPAY_MIGRATION,Physical/Product,Eliminate monthly manual payment friction via 1-click Auto-Pay + $5 credit,0.16,0.55,7.0,0.0,0.0,0
+4,HUMAN_RESTRICTION_DISCOUNT_15,Human/Restriction,15% price discount for 6 months relaxing customer budget constraint,0.25,0.75,4.0,0.15,0.0,6
+5,PHYSICAL_BUNDLE_SECURITY_SUPPORT,Physical/Product,6-month TechSupport + OnlineSecurity bundle (raises switching cost & quality),0.28,0.65,3.0,0.0,6.0,6
+6,HUMAN_RESTRICTION_CONTRACT_LOCK,Human/Restriction,1-year contract upgrade with $10/mo loyalty credit (lock-in + price relief),0.4,0.45,5.0,0.0,10.0,12

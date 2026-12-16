@@ -1,0 +1,97 @@
+/* ============================================================================
+   POWER BI DAX MEASURES — CUSTOMER CHURN & PROFITABLE RETENTION (ODYSSEUS)
+   Author: Guillén Concepción (Senior Data Scientist & MLOps Engineer)
+   Model: Star Schema exported from src/churn_decision/powerbi_export.py
+   ============================================================================ */
+
+-- 1. CORE PORTFOLIO & MRR KPIs
+Total Customers = COUNTROWS(dim_customer)
+
+Observed Churn Rate =
+DIVIDE(
+    CALCULATE(COUNTROWS(fact_customer_prescriptive), fact_customer_prescriptive[actual_churn] = 1),
+    [Total Customers],
+    0
+)
+
+Calibrated Expected Churn = AVERAGE(fact_customer_prescriptive[p_churn_base])
+
+Expected Churn After Optimal = AVERAGE(fact_customer_prescriptive[optimal_p_after])
+
+Churn Reduction (pp) = ([Calibrated Expected Churn] - [Expected Churn After Optimal]) * 100
+
+Total MRR ($) = SUM(fact_customer_prescriptive[monthly_charges])
+
+MRR at Risk ($) =
+SUMX(
+    fact_customer_prescriptive,
+    fact_customer_prescriptive[monthly_charges] * fact_customer_prescriptive[p_churn_base]
+)
+
+-- 2. VAUGHAN PRESCRIPTIVE ECONOMICS & CLV
+Total Base CLV ($) = SUM(fact_customer_prescriptive[clv_base])
+
+Prescriptive Net Profit ($) = SUM(fact_customer_prescriptive[optimal_net_gain])
+
+Prescriptive Cost ($) = SUM(fact_customer_prescriptive[optimal_cost])
+
+Prescriptive Gross CLV Gain ($) = [Prescriptive Net Profit ($)] + [Prescriptive Cost ($)]
+
+Prescriptive ROI (%) =
+DIVIDE([Prescriptive Net Profit ($)], [Prescriptive Cost ($)], 0)
+
+Targeted Customers =
+CALCULATE(
+    COUNTROWS(fact_customer_prescriptive),
+    fact_customer_prescriptive[optimal_lever_name] <> "NO_ACTION"
+)
+
+No-Action Rate (%) =
+DIVIDE(
+    CALCULATE(
+        COUNTROWS(fact_customer_prescriptive),
+        fact_customer_prescriptive[optimal_lever_name] = "NO_ACTION"
+    ),
+    [Total Customers],
+    0
+)
+
+-- 3. BENCHMARK VS NAIVE PREDICTIVE-ONLY POLICY (TOP 30% RISK DISCOUNT)
+Naive Top30 Net Profit ($) = SUM(fact_customer_prescriptive[naive_top30_net_gain])
+
+Naive Top30 Cost ($) = SUM(fact_customer_prescriptive[naive_top30_cost])
+
+Naive Top30 ROI (%) =
+DIVIDE([Naive Top30 Net Profit ($)], [Naive Top30 Cost ($)], 0)
+
+Decision Uplift vs Predictive-Only ($) =
+[Prescriptive Net Profit ($)] - [Naive Top30 Net Profit ($)]
+
+-- 4. COUNTERFACTUAL LEVER EXPLORER (USED WITH dim_lever SLICER)
+Selected Lever Net Gain ($) = SUM(fact_lever_counterfactuals[expected_net_gain])
+
+Selected Lever Cost ($) = SUM(fact_lever_counterfactuals[expected_cost])
+
+Selected Lever ROI (%) =
+DIVIDE([Selected Lever Net Gain ($)], [Selected Lever Cost ($)], 0)
+
+-- 5. ODYSSEUS UNCERTAINTY & MLOPS GOVERNANCE (CONFORMAL + PSI)
+Conformal Ambiguous Rate (%) =
+DIVIDE(
+    CALCULATE(
+        COUNTROWS(fact_customer_prescriptive),
+        fact_customer_prescriptive[conformal_tier] = "Uncertain / Review"
+    ),
+    [Total Customers],
+    0
+)
+
+Max PSI Observed = MAX(fact_drift_psi[psi])
+
+Drift Governance Status =
+VAR MaxPSI = [Max PSI Observed]
+RETURN
+    IF(
+        MaxPSI >= 0.25, "CRITICAL DRIFT (Retrain)",
+        IF(MaxPSI >= 0.10, "MODERATE DRIFT (Monitor)", "STABLE (Healthy)")
+    )

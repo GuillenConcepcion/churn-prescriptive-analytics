@@ -1,0 +1,40 @@
+# Odysseus / Open Semantic Interchange (OSI) Governed Semantic Contract
+version: "1.0.0"
+domain: "telco_customer_retention"
+owner: "Guillen Concepcion (Senior Data Scientist & MLOps Engineer)"
+framework_reference: "Vaughan (2020) Chapters 3-4 & Odysseus 10-Stage Lifecycle Playbook"
+
+business_objective:
+  north_star_metric:
+    name: "incremental_net_retention_profit_usd"
+    formula: "SUM(CLV_after(a_i) - CLV_base - Cost(a_i))"
+    direction: "maximize"
+    ai_context: "Never optimize raw churn reduction without subtracting intervention cost and discounting CLV."
+
+guardrails:
+  max_expected_calibration_error: 0.03
+  min_conformal_coverage_alpha_10: 0.90
+  max_psi_stable: 0.10
+  psi_critical_retrain_trigger: 0.25
+  min_slice_conformal_coverage_mondrian: 0.88
+  max_discount_share_pct: 15.0
+
+unit_economics:
+  gross_margin_rate: 0.65
+  monthly_discount_rate: 0.01
+  clv_horizon_months: 24
+  customer_acquisition_cost_usd: 320.0
+
+levers_taxonomy_cap4:
+  - name: "NO_ACTION"
+    category: "Baseline"
+  - name: "PHYSICAL_BUNDLE_SECURITY_SUPPORT"
+    category: "Physical/Product"
+  - name: "PHYSICAL_TECH_AUTOPAY_MIGRATION"
+    category: "Physical/Product"
+  - name: "HUMAN_PREFERENCE_LOSS_FRAME"
+    category: "Human/Preference"
+  - name: "HUMAN_RESTRICTION_DISCOUNT_15"
+    category: "Human/Restriction"
+  - name: "HUMAN_RESTRICTION_CONTRACT_LOCK"
+    category: "Human/Restriction"

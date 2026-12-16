@@ -1,0 +1,53 @@
+[project]
+name = "churn-prescriptive-analytics"
+version = "0.1.0"
+description = "End-to-end Customer Churn & Profitable Retention Decision Science project grounded in Vaughan (Chapters 3 & 4)"
+readme = "README.md"
+license = { text = "Proprietary - All Rights Reserved" }
+authors = [{ name = "Guillén Concepción", email = "guillenconcepcion@gmail.com" }]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.1",
+    "httpx>=0.29.0",
+    "imageio>=2.38.2",
+    "imageio-ffmpeg>=0.8.2",
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.7.0",
+    "lightgbm>=4.7.0",
+    "matplotlib>=3.11.2",
+    "nbconvert>=7.18.0",
+    "nbformat>=5.11.1",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pydantic>=2.14.4",
+    "pytest>=9.2.0",
+    "pyyaml>=6.0.5",
+    "ruff>=0.17.7",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "seaborn>=0.13.2",
+    "shap>=0.54.1",
+    "statsmodels>=0.15.0",
+    "uvicorn>=0.57.0",
+    "xgboost>=3.4.1",
+]
+
+[project.scripts]
+churn-pipeline = "churn_decision.cli:main"
+churn-dashboard = "churn_decision.dashboard:build_standalone_dashboard"
+churn-video = "churn_decision.video_generator:build_executive_video"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/churn_decision"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
